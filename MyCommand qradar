@@ -1,0 +1,25 @@
+Command remove unknown HA host from deployment:
+1.mkdir -pv /store/ibm_support/TS008006278
+2.cd /store/ibm_support/TS008006278
+Take the backup-of DB-
+pg_dump -U qradar -f /store/ibm_support/qradar-$(date +%F).dump
+3. pg_dump -U qradar -t serverhost --inserts -f serverhost-01.05.2022.sql
+# pg_dump -U qradar -t serverhost -a --inserts -f serverhost-01.05.2022.sql
+# psql -U qradar
+Execute query to find host details , make note of id
+select * from serverhost where hostname like 'fci-wdc04-qradar1%';
+qradar=# update serverhost set status = 0 where id = 1303;
+UPDATE 1
+id is from result of select query executed above
+Status = 0 This to set for active node ( mostly its primary )
+qradar=# update serverhost set status = 5 where id = 152;
+UPDATE 1
+Status = 5 This to set for standby not ( mostly its secondary node )
+qradar=#
+1303 | 10.217.105.12 | ic4vmws-par04-qradar02-primary.pardr.dir   |      2 | 2023-06-05 17:51:19.823 | 2026-07-14 08:04:52.68 | 7.5.0          |
+ 261 | ens192              | VMware-42 0d 14 dd 54 96 17 9b-75 53 e9 63 7a 4e 1c 9e |   16 |     65418788
+ 1304 | 10.217.105.13 | ic4vmws-par04-qradar02-secondary.pardr.dir |      2 | 2023-06-05 18:19:29.801 | 2026-07-14 08:05:52.68 | 7.5.0          |
+ 261 | ens192              | VMware-42 0d 72 69 2f d9 89 36-96 de ca 09 c7 44 29 fd |   16 |     65418788
+(2 rows)
+
+for i in `seq 1 30`;do ssh 10.185.75.25 uname -a;done;echo Total ssh count = $i        //30 hopes
